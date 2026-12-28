@@ -268,10 +268,6 @@ h3 {
 	line-height: 20px;
 	text-align: center;
 }
-canvas {
-	height: 130px !important;
-	width: 130px !important;
-}
 .myStat {
 	display: inline-block;
 	background: #2f293c;

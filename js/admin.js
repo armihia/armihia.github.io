@@ -1,7 +1,7 @@
 import { contentUrl, emailUrl, importedItems, introductionBody, itemsWithTitle, newEntries } from "./content.js";
 import { featuredPhotos, photosWithImages } from "./photos.js";
 import { groupPublications, publicationsPerGroup } from "./publications.js";
-import { contentCopyFields, importSiteCopy, siteCopy } from "./site-copy.js";
+import { contentCopyFields, importSiteCopy, siteCopy } from "./site-copy.js?v=live-portraits";
 
 const repo = "armihia/armihia.github.io";
 const branch = "main";
@@ -13,11 +13,12 @@ const form = $("content-form");
 const fields = $("editor-fields");
 const pendingFiles = new Map();
 const imageExtensions = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" };
+const videoExtensions = { "video/mp4": "mp4", "video/webm": "webm" };
 const avatarSize = 640;
 const uploadLimitMiB = 50;
 const uploadLimit = uploadLimitMiB * 1024 * 1024;
 const fileId = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
-const uploadedAssetPath = new RegExp(`^(?:images/uploads/${fileId}\\.(?:jpg|png|webp|avif)|papers/uploads/${fileId}\\.pdf)$`);
+const uploadedAssetPath = new RegExp(`^(?:images/uploads/${fileId}\\.(?:jpg|png|webp|avif)|papers/uploads/${fileId}\\.pdf|demos/uploads/${fileId}\\.(?:mp4|webm)|portraits/uploads/${fileId}\\.json)$`);
 const siteOrigin = "https://armihia.github.io/";
 const publicationStatuses = [
   ["", "自动判断"], ["preprint", "预印本"], ["published", "已发表"], ["other", "其他"],
@@ -25,12 +26,22 @@ const publicationStatuses = [
 const publicationPlacements = [
   ["published", "最新发表"], ["preprint", "最新预印本"], ["other", "其他论文"],
 ];
+const spotParts = { head: "头部 · Mind", eyes: "眼睛 · Perception", face: "面部 · Face", body: "身体 · Body", world: "环境 · World" };
 const selectOptions = {
+  "spot-part": [["", "请选择位置"], ...Object.entries(spotParts)],
   "publication-status": publicationStatuses,
   "publication-placement": publicationPlacements,
+  "portrait-motion": [["normal", "自然"], ["subtle", "轻微"], ["off", "关闭动态效果"]],
   "portrait-default": [["primary", "第一张头像"], ["secondary", "第二张头像"]],
 };
 const placementNames = Object.fromEntries(publicationPlacements);
+const dialogueScenes = {
+  explore: "进入全屏", intro: "点 Meet me", swap: "切换形象",
+  pat: "摸头", restore: "安抚", wink: "眨眼", surprise: "戳脸", frown: "再戳同一侧",
+  dodge: "躲开", nod: "拍肩", carryWary: "换位置后还在警惕", carryPat: "还记得摸头",
+  carryTap: "还记得戳脸", aboutme: "个人介绍", interview: "动态", publication: "论文",
+  Experience: "个人经历", mywork: "项目与视频", photos: "摄影", contactme: "联系方式",
+};
 
 let credential;
 let base;
@@ -40,7 +51,7 @@ let dirty = false;
 const sections = [
   {
     label: "个人资料与首屏头像", key: "profile", open: true,
-    hint: `上传的头像会等比居中取方形，调整到 ${avatarSize} × ${avatarSize} 后压缩保存。`,
+    hint: `上传的头像会等比居中取方形，调整到 ${avatarSize} × ${avatarSize} 后压缩保存。可给每张头像配一个映语角色。更换照片后，请同步更换或移除对应角色。发布后，角色贴图和控制点也会公开。`,
     fields: [
       ["name", "姓名", "text", true], ["field", "研究领域"], ["role", "身份"],
       ["institution", "学校或机构"], ["institutionUrl", "机构网址", "url"],
@@ -48,8 +59,27 @@ const sections = [
       ["location", "所在地"], ["email", "邮箱", "email"],
       ["image", "第一张头像", "avatar"], ["imageAlt", "第一张头像描述"],
       ["secondaryImage", "第二张头像", "avatar"], ["secondaryImageAlt", "第二张头像描述"],
+      ["portraitModel", "第一张头像的角色", "portrait-model"],
+      ["secondaryPortraitModel", "第二张头像的角色", "portrait-model"],
+      ["portraitMotion", "动作幅度", "portrait-motion", false, "normal"],
+      ["showCompanion", "滚动后显示插画桌宠", "checkbox", false, true],
       ["defaultPortrait", "默认显示的头像", "portrait-default", false, "primary"],
     ],
+  },
+  {
+    label: "角色台词", key: "dialogue",
+    hint: "每个场景填三句不同的短台词，每行一句，留空可关闭这个场景。每轮随机播放三句，轮与轮之间也不会连着说同一句。可用 {name}、{institution} 和 {supervisor} 引用个人资料。各项研究的台词在「全屏研究热点」里修改。",
+    fields: [["language", "朗读语言（如 en-GB、zh-CN）", "text", false, "en-GB"],
+      ...Object.entries(dialogueScenes).map(([key, title]) => [key, title, "dialogue-lines"])],
+  },
+  {
+    label: "全屏研究热点", key: "researchSpots", item: "研究", removeLabel: "移除研究",
+    hint: "同一位置的研究合并为一个气泡，默认展示第一项。访客点圆点固定气泡，点研究名切换配图，点图或按回车打开对应链接。配图可用论文原图或视频封面，也可上传静音循环播放的 MP4 或 WebM。圆点文字和操作提示可在界面文案 JSON 的 scene 分组修改。",
+    note: (entry) => spotParts[entry.part],
+    fields: [["title", "研究名称", "text", true], ["part", "位置", "spot-part", true],
+      ["summary", "无障碍简介", "long"], ["url", "论文、项目或 B 站链接", "url", true],
+      ["lines", "研究台词（三句不同的短介绍，每行一句，留空关闭）", "dialogue-lines"],
+      ["image", "研究插图或视频封面", "image"], ["figureAlt", "配图描述"], ["video", "可选演示视频", "video"]],
   },
   {
     label: "个人介绍（About Me）", key: "research",
@@ -149,9 +179,20 @@ function bilibiliId(value) {
   return /^\d+$/.test(value) ? value : (value.match(/^https:\/\/space\.bilibili\.com\/(\d+)(?:[/?#]|$)/)?.[1] || "");
 }
 
+function splitLines(value) {
+  return value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+}
+
 function validate(value, type) {
   if (!value) return "";
-  if (["image", "avatar", "pdf", "url"].includes(type) && !contentUrl(value)) return "请填写 HTTPS 网址或站内文件路径。";
+  if (type === "dialogue-lines") {
+    const lines = splitLines(value);
+    if (lines.length !== 3 || new Set(lines).size !== 3) return "请填写三句不同的台词，每行一句，或清空此项。";
+  }
+  if (["image", "avatar", "pdf", "video", "url"].includes(type) && !contentUrl(value)) return "请填写 HTTPS 网址或站内文件路径。";
+  if (type === "portrait-model" && (!contentUrl(value) || !value.startsWith("portraits/uploads/") || !uploadedAssetPath.test(value))) {
+    return "请上传映语角色文件或保留已有的角色路径。";
+  }
   if (type === "email" && !emailUrl(value)) return "请填写有效的邮箱地址。";
   if (type === "scholar" && !/^[\w-]+$/.test(value)) return "请填写 Google Scholar 网址中 user= 后的 ID。";
   if (type === "orcid" && !/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(value)) return "请填写格式如 0000-0001-9495-4996 的 ORCID。";
@@ -191,21 +232,67 @@ async function compressAvatar(file) {
   }
 }
 
+function modelControl(wrapper, input, update) {
+  const label = element("label", "upload-label", "上传映语角色 JSON");
+  const upload = element("input");
+  upload.type = "file";
+  upload.accept = ".json,application/json";
+  const remove = action("移除角色", () => {
+    input.value = "";
+    update();
+  });
+  input.readOnly = true;
+  input.placeholder = "仅显示静态头像";
+  label.append(upload);
+  wrapper.append(label, remove);
+
+  upload.addEventListener("change", async () => {
+    const file = upload.files[0];
+    upload.value = "";
+    if (!file || fields.disabled) return;
+    fields.disabled = true;
+    $("save").disabled = true;
+    status($("save-status"), "正在检查角色贴图…");
+    try {
+      if (!file.size || file.size > uploadLimit) throw new Error("角色文件大小无效。");
+      const { packPortrait, decodePortrait } = await import("./portrait-model.js");
+      const model = packPortrait(JSON.parse(await file.text()));
+      await decodePortrait(model);
+      const filePath = `portraits/uploads/${crypto.randomUUID()}.json`;
+      const packed = new Blob([JSON.stringify(model)], { type: "application/json" });
+      pendingFiles.set(filePath, { file: packed });
+      input.value = filePath;
+      update();
+    } catch {
+      status($("save-status"), "角色载入失败。请使用映语导出的分层角色 JSON，不能使用动作参数文件。", true);
+    } finally {
+      fields.disabled = false;
+      $("save").disabled = !dirty;
+    }
+  });
+}
+
 function fileControl(wrapper, input, update, type) {
   const pdf = type === "pdf";
-  const preview = pdf ? element("a", "editor-file-preview", "打开 PDF") : element("img", "editor-photo");
+  const video = type === "video";
+  const preview = pdf ? element("a", "editor-file-preview", "打开 PDF") : element(video ? "video" : "img", "editor-photo");
   const source = pdf ? "href" : "src";
-  if (pdf) {
+  if (video) {
+    preview.muted = preview.playsInline = preview.controls = true;
+    preview.preload = "none";
+  } else if (pdf) {
     preview.target = "_blank";
     preview.rel = "noopener noreferrer";
   } else {
     preview.alt = "图片预览";
     preview.loading = "lazy";
   }
-  const uploadLabel = element("label", "upload-label", pdf ? "上传 PDF" : "或上传 JPG、PNG、WebP、AVIF");
+  const formats = pdf ? "PDF" : video ? "MP4、WebM" : "JPG、PNG、WebP、AVIF";
+  const extensions = video ? videoExtensions : imageExtensions;
+  const uploadLabel = element("label", "upload-label", "上传 " + formats);
   const upload = element("input");
   upload.type = "file";
-  upload.accept = pdf ? ".pdf,application/pdf" : Object.keys(imageExtensions).join(",");
+  upload.accept = pdf ? ".pdf,application/pdf" : Object.keys(extensions).join(",");
   uploadLabel.append(upload);
   wrapper.append(uploadLabel, preview);
 
@@ -226,9 +313,8 @@ function fileControl(wrapper, input, update, type) {
     let file = upload.files[0];
     upload.value = "";
     if (!file || fields.disabled) return;
-    let extension = pdf ? (/\.pdf$/i.test(file.name) || file.type === "application/pdf" ? "pdf" : "") : imageExtensions[file.type];
+    let extension = pdf ? (/\.pdf$/i.test(file.name) || file.type === "application/pdf" ? "pdf" : "") : extensions[file.type];
     if (!extension || !file.size || file.size > uploadLimit) {
-      const formats = pdf ? "PDF" : "JPG、PNG、WebP 或 AVIF";
       status($("save-status"), `请选择有效且不超过 ${uploadLimitMiB} MiB 的 ${formats} 文件。`, true);
       return;
     }
@@ -247,7 +333,7 @@ function fileControl(wrapper, input, update, type) {
         $("save").disabled = !dirty;
       }
     }
-    const directory = pdf ? "papers/uploads" : "images/uploads";
+    const directory = pdf ? "papers/uploads" : video ? "demos/uploads" : "images/uploads";
     const filePath = `${directory}/${crypto.randomUUID()}.${extension}`;
     pendingFiles.set(filePath, { file, preview: URL.createObjectURL(file) });
     input.value = filePath;
@@ -260,7 +346,8 @@ function fileControl(wrapper, input, update, type) {
 function control(record, [key, title, type = "text", required = false, fallback], onInput) {
   const wrapper = element("div", "editor-control");
   const label = element("label", "", title);
-  const multiline = type === "long" || type === "lines";
+  const list = type === "lines" || type === "dialogue-lines";
+  const multiline = type === "long" || list;
   const checkbox = type === "checkbox";
   const options = selectOptions[type];
   const input = element(options ? "select" : multiline ? "textarea" : "input");
@@ -282,7 +369,7 @@ function control(record, [key, title, type = "text", required = false, fallback]
     label.className = "editor-checkbox";
     label.prepend(input);
   } else {
-    input.value = type === "lines" ? (initial || []).join("\n") : initial ?? "";
+    input.value = list ? (initial || []).join("\n") : initial ?? "";
     label.append(input);
   }
   wrapper.append(label);
@@ -292,8 +379,8 @@ function control(record, [key, title, type = "text", required = false, fallback]
     const value = input.value.trim();
     if (checkbox) {
       record[key] = input.checked;
-    } else if (type === "lines") {
-      record[key] = value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    } else if (list) {
+      record[key] = splitLines(value);
     } else if (type === "year") {
       if (value) record[key] = Number(value);
       else delete record[key];
@@ -305,7 +392,8 @@ function control(record, [key, title, type = "text", required = false, fallback]
     setDirty();
   }
   input.addEventListener("input", update);
-  if (["image", "avatar", "pdf"].includes(type)) fileControl(wrapper, input, update, type);
+  if (type === "portrait-model") modelControl(wrapper, input, update);
+  if (["image", "avatar", "pdf", "video"].includes(type)) fileControl(wrapper, input, update, type);
   return wrapper;
 }
 

@@ -13,7 +13,9 @@
     "imageAlt": "Yes, this is totally the real me.",
     "secondaryImage": "images/uploads/6b8486bc-f2d8-4676-ad79-e093cf871e8f.png",
     "secondaryImageAlt": "Okay, okay—you caught me!",
-    "defaultPortrait": "primary"
+    "defaultPortrait": "primary",
+    "secondaryPortraitModel": "portraits/uploads/3f75a2b4-f5d0-4afb-a8ee-c02f24038a7c.json",
+    "portraitModel": "portraits/uploads/34f53729-fd65-4a9a-8192-546c74a91bb1.json"
   },
   "links": [
     {
@@ -49,6 +51,202 @@
     "body": "I’m working toward an artificial general intelligence (AGI) agent grounded in human cognition, consciousness, and lived experience from simulated worlds. Ultimately, I hope to create a companion AI with real subjectivity, someone with a mind of her own (yes, think of an AI anime companion who actually thinks for herself).\n\nCentered on my work on the Intentional Agent (named after intentionality in phenomenology), my research explores how an agent’s inner thoughts and evolving internal states can connect with memory mechanisms. Using simulated sandboxes, I test how ongoing social experience shapes what an agent remembers, how it interprets the world, and how it chooses to act.\n\nMy models and experiments are deeply inspired by psychology, phenomenology, and sociology.",
     "affiliationSuffix": "_You can also call me **Armihiel**. It was originally **Armihia** (my TRPG character), but hey—that's a girl's name, isn't it?_"
   },
+  "dialogue": {
+    "language": "en-GB",
+    "explore": [
+      "Hi, I’m Armihiel. I study how an AI might grow up.",
+      "How much of a mind comes from living in a world?",
+      "Give an agent a past. What will it do differently?"
+    ],
+    "intro": [
+      "I’m {name}. You can call me Armihiel.",
+      "I’m doing my PhD at the {institution} with {supervisor}.",
+      "I’d like to give an AI a whole lifetime in a simulated world."
+    ],
+    "swap": [
+      "New face. Same pair of glasses.",
+      "Did I blink, or did the art style change?",
+      "I get two portraits. You get both."
+    ],
+    "pat": [
+      "Oh, right there.",
+      "Five more seconds?",
+      "Careful with the fringe."
+    ],
+    "restore": [
+      "All right, truce.",
+      "Peace offering accepted.",
+      "Okay. I’ll stop dodging."
+    ],
+    "wink": [
+      "You saw that, right?",
+      "Our little secret.",
+      "Half a blink, just for you."
+    ],
+    "surprise": [
+      "Hey! That tickles.",
+      "You found the ticklish spot.",
+      "Was there something on my cheek?"
+    ],
+    "frown": [
+      "Twice? On the same cheek?",
+      "I’m beginning to see a pattern.",
+      "That cheek has had enough."
+    ],
+    "dodge": [
+      "Saw that coming.",
+      "Not so fast!",
+      "I know that move."
+    ],
+    "nod": [
+      "You rang?",
+      "I’m all ears.",
+      "Yes? You have my attention."
+    ],
+    "carryWary": [
+      "Same cheek. I haven’t forgotten.",
+      "I’m still watching that finger.",
+      "Did you think I’d forget that cheek?"
+    ],
+    "carryPat": [
+      "Still smiling about that head pat.",
+      "That head pat came with me.",
+      "I remember the gentle bit."
+    ],
+    "carryTap": [
+      "My cheek still tickles.",
+      "I remember that little poke.",
+      "Different view. Still ticklish."
+    ],
+    "aboutme": [
+      "Here’s the human behind the glasses.",
+      "Psychology, philosophy and a little code.",
+      "It started with wanting an AI friend."
+    ],
+    "interview": [
+      "My life, one slide at a time.",
+      "A few postcards from my life.",
+      "What’s new? I saved you a front row seat."
+    ],
+    "publication": [
+      "This is where the footnotes live.",
+      "My questions grew into papers.",
+      "I always sneak a look at Figure 1 first."
+    ],
+    "Experience": [
+      "How did I end up here? A short history.",
+      "A few turns along the way.",
+      "Some of my favourite side quests."
+    ],
+    "mywork": [
+      "This is where the papers start moving.",
+      "Want to see the agents in action?",
+      "I brought the demos."
+    ],
+    "photos": [
+      "My turn behind the lens.",
+      "A few memories I kept in pixels.",
+      "I like collecting little pockets of light."
+    ],
+    "contactme": [
+      "Say hello. I’ll let the human reply.",
+      "Got a good question? Send it my way.",
+      "You made it! Fancy comparing notes?"
+    ]
+  },
+  "researchSpots": [
+    {
+      "part": "head",
+      "title": "PersMem",
+      "lines": [
+        "Same party. Do you remember the music or the crowd?",
+        "What if personality picked which memories to keep?",
+        "I remember needing air. You remember the dancing."
+      ],
+      "summary": "How does personality shape what an agent remembers?",
+      "url": "https://arxiv.org/abs/2609.34372",
+      "image": "images/thumbs/persmem.webp",
+      "figureAlt": "Figure 1. PersMem design principles and comparison with a conventional memory pipeline."
+    },
+    {
+      "part": "head",
+      "title": "ITCMA",
+      "lines": [
+        "How long is an agent’s present moment?",
+        "I hear a melody. How do I hold on to the last note?",
+        "Even now, I’m expecting the next beat."
+      ],
+      "summary": "How an agent connects past experience, the present and what it expects next.",
+      "url": "https://doi.org/10.1016/j.asoc.2025.113922",
+      "image": "images/thumbs/itcma.webp",
+      "figureAlt": "Structure of the Internal Time-Consciousness Machine Based Agent."
+    },
+    {
+      "part": "face",
+      "title": "Intentional Agent",
+      "lines": [
+        "What goes through my mind just before I smile?",
+        "The same joke lands differently after a bad day.",
+        "Sometimes the most telling reaction is a pause."
+      ],
+      "summary": "How do thoughts and feelings shape a facial reaction during a conversation?",
+      "url": "https://arxiv.org/abs/2609.34419",
+      "image": "images/thumbs/intentional-agent.webp",
+      "figureAlt": "Figure 1. Internal dynamics model of the Intentional Agent."
+    },
+    {
+      "part": "body",
+      "title": "Ref2Light",
+      "lines": [
+        "One drawing, two viewpoints. No 3D glasses needed.",
+        "Move a little. The other eye gets a different view.",
+        "How many angles can we get from one illustration?"
+      ],
+      "summary": "A single illustration becomes an interactive character on a glasses-free 3D display.",
+      "url": "https://arxiv.org/abs/2611.29678",
+      "image": "images/thumbs/ref2light.webp",
+      "figureAlt": "Overview of the proposed Ref2Light."
+    },
+    {
+      "part": "body",
+      "title": "An agent on four legs",
+      "lines": [
+        "This agent has four legs and a to-do list.",
+        "A plan is easy until you have to walk it.",
+        "What happens when a software agent gets paws?"
+      ],
+      "summary": "A quadruped robot carries out everyday tasks.",
+      "url": "https://www.bilibili.com/video/BV19t421n7Ef/",
+      "image": "images/thumbs/generative-agents.webp",
+      "figureAlt": "A quadruped robot carrying out a task."
+    },
+    {
+      "part": "world",
+      "title": "CMASE",
+      "lines": [
+        "What if a whole town of agents could grow up together?",
+        "Change one rule. Watch a little society adapt.",
+        "Welcome to the sandbox. The neighbours are agents."
+      ],
+      "summary": "A sandbox for studying how agents live together and respond to social change.",
+      "url": "https://dl.acm.org/doi/abs/10.1145/3860291",
+      "image": "images/thumbs/cmase.webp",
+      "figureAlt": "The CMASE environment and its agents."
+    },
+    {
+      "part": "world",
+      "title": "Social generative agents",
+      "lines": [
+        "How many conversations does it take to form a group?",
+        "Everyone starts as a stranger. Then what?",
+        "Who talks to whom on day two?"
+      ],
+      "summary": "What happens when strangers in a simulated world start to form groups?",
+      "url": "https://www.bilibili.com/video/BV18Cpbe2EAh/",
+      "image": "images/thumbs/social-agents.webp",
+      "figureAlt": "How an agent interacts with its social environment."
+    }
+  ],
   "publications": [
     {
       "placement": "preprint",
@@ -85,7 +283,7 @@
       "summary": "PersMem gives an agent’s personality a role in appraising experiences, deciding what to keep, and recalling memories. Its experiments study whether those choices produce distinct memory and dialogue patterns across personality profiles.",
       "status": "preprint",
       "date": "2026-09-28",
-      "image": "https://arxiv.org/html/2609.34372v1/Figures/pipeline.png",
+      "image": "images/uploads/32a04c7e-c5b4-4a12-8aee-fd628a3dde40.png",
       "figureAlt": "Figure 1. PersMem design principles and comparison with a conventional memory pipeline.",
       "placement": "preprint"
     },

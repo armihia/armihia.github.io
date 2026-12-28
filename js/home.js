@@ -1,7 +1,8 @@
 import { contentUrl, emailUrl, importedItems, introductionBody, itemsWithTitle, newEntries, readJson } from "./content.js";
 import { featuredPhotos, photosWithImages, photoTile } from "./photos.js";
 import { groupPublications, publicationDate } from "./publications.js";
-import { applySiteCopy, copyParts, formatCopy, siteCopy } from "./site-copy.js?v=news-carousel";
+import { applySiteCopy, copyParts, formatCopy, siteCopy } from "./site-copy.js?v=live-portraits";
+import { renderPortrait } from "./portrait.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -116,90 +117,6 @@ function setupMenu() {
   menu.addEventListener("close", () => toggle.setAttribute("aria-expanded", "false"));
 }
 
-function renderPortrait(profile) {
-  const portrait = byId("portrait");
-  const photos = [
-    { url: contentUrl(profile.image), alt: profile.imageAlt },
-    { url: contentUrl(profile.secondaryImage), alt: profile.secondaryImageAlt },
-  ].filter(({ url }) => url);
-  portrait.hidden = !photos.length;
-  if (!photos.length) return;
-
-  const frame = portrait.querySelector(".zoom");
-  const description = byId("portrait-description");
-  const canSwitch = photos.length === 2 && photos[0].url !== photos[1].url;
-  let index = canSwitch && profile.defaultPortrait === "secondary" ? 1 : 0;
-  let photo;
-  let photoRequest = 0;
-  let switching = false;
-  let descriptionTimer;
-
-  function showDescription() {
-    if (description) description.hidden = !description.textContent;
-  }
-
-  async function showPhoto(nextIndex, descriptionDelay = 0) {
-    const request = ++photoRequest;
-    const restoreFocus = frame.contains(document.activeElement);
-    clearTimeout(descriptionTimer);
-    if (description) description.hidden = true;
-    frame.replaceChildren();
-    frame.setAttribute("aria-busy", "true");
-
-    const { url, alt } = photos[nextIndex];
-    const text = typeof alt === "string" ? alt.trim() : "";
-    const nextPhoto = new Image();
-    nextPhoto.id = "profile-photo";
-    nextPhoto.alt = text || profile.name;
-    nextPhoto.referrerPolicy = "no-referrer";
-    nextPhoto.fetchPriority = "high";
-    nextPhoto.src = url;
-    if (text && description) nextPhoto.tabIndex = 0;
-
-    try {
-      await nextPhoto.decode();
-      if (request !== photoRequest) return;
-      photo = nextPhoto;
-      index = nextIndex;
-      frame.replaceChildren(photo);
-      if (description) {
-        description.textContent = text;
-        descriptionTimer = setTimeout(showDescription, descriptionDelay);
-      }
-    } catch {
-      if (request !== photoRequest) return;
-      if (photo) {
-        frame.replaceChildren(photo);
-        showDescription();
-      } else index = nextIndex;
-    } finally {
-      if (request === photoRequest) {
-        frame.removeAttribute("aria-busy");
-        if (restoreFocus && document.activeElement === document.body && photo?.tabIndex === 0) {
-          photo.focus({ preventScroll: true });
-        }
-      }
-    }
-  }
-
-  showPhoto(index);
-
-  const toggle = byId("portrait-switch");
-  if (!toggle || !canSwitch) return;
-  toggle.hidden = false;
-  toggle.addEventListener("click", async () => {
-    if (switching) return;
-    switching = true;
-    toggle.setAttribute("aria-busy", "true");
-    try {
-      await showPhoto(1 - index, 170);
-    } finally {
-      switching = false;
-      toggle.removeAttribute("aria-busy");
-    }
-  });
-}
-
 function renderProfile(profile, links, labels) {
   if (!profile?.name) return;
   document.querySelectorAll("[data-profile-name]").forEach((el) => { el.textContent = profile.name; });
@@ -216,8 +133,6 @@ function renderProfile(profile, links, labels) {
   const parts = position.length || supervisor ? copyParts(sentence, { position, supervisor: supervisor || "" }).flat() : [];
   affiliation.replaceChildren(...parts.map((part) => part instanceof Node ? part.cloneNode(true) : part));
   affiliation.hidden = !affiliation.textContent.trim();
-
-  renderPortrait(profile);
 
   const email = emailUrl(profile.email);
   setList("profile-links", links, ({ label, url }) => listItem(link(label, url)));
@@ -564,6 +479,7 @@ function render(data, snapshots) {
   const email = emailUrl(profile?.email);
   if (email) links.push({ label: copy.site.email, url: email });
   renderProfile(profile, links, copy.about);
+  renderPortrait(profile, copy.site, data.researchSpots, copy.scene, data.dialogue);
   renderResearch(research || {}, profile, copy.about);
 
   const curatedPapers = itemsWithTitle(data.publications);

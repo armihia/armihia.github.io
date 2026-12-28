@@ -6,10 +6,11 @@
   <meta name="description" data-copy-content="site.description" content="Hanzhong Zhang, PhD researcher at the University of Exeter. Research on generative agents, simulated experience, and computational models of cognition and consciousness.">
   <title data-copy="site.documentTitle">Hanzhong Zhang - Personal website</title>
   <link rel="icon" href="images/favicon.png">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=live-portraits">
   <link rel="stylesheet" href="css/jpushmenu.css">
-  <link rel="stylesheet" href="css/home.css?v=news-carousel">
-  <script type="module" src="js/home.js?v=news-carousel"></script>
+  <link rel="stylesheet" href="css/home.css?v=live-portraits">
+  <link rel="stylesheet" href="css/scene.css?v=live-portraits">
+  <script type="module" src="js/home.js?v=live-portraits"></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-copy="site.skipToContent">Skip to content</a>
@@ -34,10 +35,21 @@
           <li><a href="#contactme" data-copy="navigation.contact">Contact Me</a></li>
         </ul>
       </nav>
+      <label class="portrait-option dialogue-mode" id="dialogue-options" hidden>
+        <span data-copy="site.dialogue">Character</span>
+        <select id="dialogue-mode">
+          <option value="text" data-copy="site.captions">Captions</option>
+          <option value="voice" data-copy="site.narrate" hidden disabled>Voice and captions</option>
+          <option value="off" data-copy="site.silent">Quiet</option>
+        </select>
+      </label>
+      <button type="button" id="restore-companion" class="portrait-option" data-copy="site.restoreCompanion" hidden>Show companion</button>
+      <button type="button" id="pause-portrait" class="portrait-option" hidden></button>
     </dialog>
   </header>
 
   <section id="home" aria-labelledby="name">
+    <button type="button" id="scene-open" class="scene-open" aria-haspopup="dialog" aria-controls="research-scene" data-copy="scene.open" hidden>Explore my research</button>
     <div class="wrap info">
       <div class="info_detail">
         <div class="profile-portrait" id="portrait">
@@ -64,6 +76,47 @@
       </nav>
     </div>
   </section>
+
+  <dialog id="research-scene" class="research-scene" autofocus aria-labelledby="scene-title">
+    <div class="scene-landscape"></div>
+    <div class="scene-figure" id="scene-figure">
+      <div class="scene-points"></div>
+      <button type="button" id="scene-interact" aria-label="Interact with the portrait" data-copy-label="scene.interact" hidden></button>
+    </div>
+    <svg class="scene-leader" aria-hidden="true"><path pathLength="1"/></svg>
+    <header class="scene-header">
+      <span data-profile-name>Hanzhong Zhang</span>
+      <button type="button" id="scene-close" data-copy="scene.close">Back to homepage</button>
+    </header>
+    <div class="scene-copy">
+      <div class="scene-intro">
+        <h2 id="scene-title"><span data-copy="scene.title">A mind of</span> <em data-copy="scene.emphasis">his own.</em></h2>
+        <div class="scene-message">
+          <p data-copy="scene.intro">What would an agent remember, feel and choose after a lifetime in a simulated world?</p>
+          <p class="scene-line" role="status" hidden></p>
+        </div>
+        <div class="scene-options">
+          <button type="button" id="scene-meet" data-copy="scene.meet" hidden>Meet me</button>
+          <button type="button" id="scene-voice" hidden></button>
+        </div>
+      </div>
+      <section class="scene-card" id="scene-card" hidden>
+        <div class="scene-visual">
+          <a class="scene-source" target="_blank" rel="noopener noreferrer" tabindex="-1"></a>
+        </div>
+        <p class="study-line" role="status" hidden></p>
+        <div class="scene-studies"></div>
+        <button class="scene-dismiss" type="button" data-copy-label="scene.dismiss">×</button>
+      </section>
+    </div>
+    <button id="scene-switch" class="scene-switch" type="button" data-copy="site.switchPortrait">Switch profile photo</button>
+  </dialog>
+
+  <div class="companion" id="companion" hidden>
+    <span class="companion-line" role="status" hidden></span>
+    <button class="companion-actor" id="companion-actor" type="button"></button>
+    <button class="companion-close" id="companion-close" type="button" aria-label="Hide companion" data-copy-label="site.hideCompanion" data-copy-title="site.hideCompanion">×</button>
+  </div>
 
   <main id="main" tabindex="-1">
     <section id="aboutme" class="page-section career" aria-labelledby="research-title">

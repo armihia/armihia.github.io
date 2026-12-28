@@ -139,8 +139,8 @@ p { font: inherit; }
 }
 .profile-portrait .zoom:empty { background-color: #909090; }
 .info .info_detail .zoom img { object-fit: cover; }
-.profile-portrait:is(:hover, :focus-within) .zoom { transform: scale(.96); }
-.profile-portrait .zoom:focus-within { outline: 2px solid #fff; outline-offset: 4px; }
+.profile-portrait:is(:hover, :has(:focus-visible)) .zoom { transform: scale(.96); }
+.profile-portrait .zoom:has(:focus-visible) { outline: 2px solid #fff; outline-offset: 4px; }
 .portrait-description {
   position: absolute;
   z-index: 1;
@@ -171,7 +171,7 @@ p { font: inherit; }
   border: .4rem solid transparent;
   border-top-color: var(--surface);
 }
-.profile-portrait:is(:hover, :focus-within) .portrait-description {
+.profile-portrait:is(:hover, :has(:focus-visible)) .portrait-description {
   visibility: visible;
   animation: portrait-description-in .16s ease-out;
 }
@@ -507,7 +507,165 @@ figcaption { margin-top: .35rem; color: var(--muted); font-size: .9rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .profile-portrait .zoom { transition: none; }
-  .profile-portrait:is(:hover, :focus-within) .zoom { transform: none; }
-  .profile-portrait:is(:hover, :focus-within) .portrait-description { animation: none; }
+  .profile-portrait:is(:hover, :has(:focus-visible)) .zoom { transform: none; }
+  .profile-portrait:is(:hover, :has(:focus-visible)) .portrait-description { animation: none; }
   #home .button a { transition: none; }
 }
+
+/* The player stays inside the existing halo-aligned frame until it scrolls away. */
+.live-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+#portrait-frame .live-portrait {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: translateY(var(--portrait-offset));
+  background: #fff;
+}
+#portrait-frame:has(.live-portrait) { cursor: pointer; }
+#site-menu .portrait-option {
+  display: block;
+  width: 100%;
+  padding: .7rem 1rem;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / .25);
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+}
+#site-menu .portrait-option:hover { background: rgb(0 0 0 / .12); }
+#site-menu .dialogue-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.dialogue-mode select {
+  min-width: 0;
+  max-width: 64%;
+  padding: .3rem;
+  color: #213548;
+  background: #fff;
+  font: .86rem var(--sans);
+  border: none;
+  border-radius: .35rem;
+}
+
+.companion {
+  position: fixed;
+  right: max(.6rem, env(safe-area-inset-right));
+  bottom: 0;
+  width: clamp(7rem, 50vw - 35rem, 10.5rem);
+  height: max-content;
+  z-index: 40;
+  user-select: none;
+  -webkit-user-select: none;
+  filter: drop-shadow(0 .15rem .32rem rgb(25 32 41 / .19));
+}
+.companion-actor, .companion-close {
+  display: block;
+  appearance: none;
+  padding: 0;
+  border: none;
+  background: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.companion-actor {
+  width: 100%;
+  cursor: grab;
+}
+.companion-line {
+  position: absolute;
+  bottom: calc(100% + .68rem);
+  width: max-content;
+  max-width: min(14.5rem, 100vw - 1rem);
+  padding: .67rem .88rem;
+  background: var(--surface);
+  color: #192a3b;
+  font: .9rem/1.45 var(--sans);
+  text-align: center;
+  text-wrap: balance;
+  border-radius: .9rem;
+  pointer-events: none;
+}
+.companion-line::after {
+  content: "";
+  position: absolute;
+  left: var(--tip);
+  bottom: -.32rem;
+  width: .72rem;
+  height: .72rem;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+.companion-line.below { top: calc(100% + .65rem); bottom: auto; }
+.companion-line.below::after { top: -.32rem; bottom: auto; }
+.companion-actor:active { cursor: grabbing; }
+.companion.floating .companion-actor {
+  mask-image: linear-gradient(black 86%, transparent);
+}
+.companion-close {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  font: 1.25rem/1 Arial, sans-serif;
+  color: #555;
+  background: rgb(255 255 255 / .94);
+  opacity: 0;
+  transition: opacity .15s ease;
+  cursor: pointer;
+}
+.companion:is(:hover, :focus-within) .companion-close { opacity: 1; }
+.companion :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: none) {
+  .companion-close { opacity: 1; width: 2.25rem; height: 2.25rem; }
+}
+@media (max-width: 760px), (max-height: 480px) {
+  .companion { width: min(7.25rem, 29vw, 44svh); }
+  .companion-close { opacity: 1; }
+}
+.companion.compact {
+  width: 2.75rem;
+  bottom: max(.75rem, env(safe-area-inset-bottom));
+}
+.compact .companion-line {
+  inset: auto calc(100% + .65rem) 0 auto;
+  max-width: min(15rem, 100vw - 5rem);
+  padding: .52rem .78rem;
+  font-size: .84rem;
+}
+.compact .companion-line::after { inset: auto -.3rem 1rem auto; transform: rotate(45deg); }
+.compact .companion-actor {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #fff;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.compact .live-portrait { transform: translateY(var(--portrait-offset)); }
+.compact .companion-close { display: none; }
+
+.portrait-away, .companion-travelling { visibility: hidden; pointer-events: none; }
+.portrait-away .portrait-description { display: none; }
+.portrait-flight {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 900;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout paint;
+  will-change: transform;
+}
+.portrait-flight canvas { position: absolute; inset: 0 auto auto 0; }
