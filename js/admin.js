@@ -1,7 +1,7 @@
 import { contentUrl, emailUrl, importedItems, introductionBody, itemsWithTitle, newEntries } from "./content.js";
 import { featuredPhotos, photosWithImages } from "./photos.js";
 import { groupPublications, publicationsPerGroup } from "./publications.js";
-import { contentCopyFields, importSiteCopy, siteCopy } from "./site-copy.js?v=live-portraits";
+import { contentCopyFields, importSiteCopy, siteCopy } from "./site-copy.js?v=folio";
 
 const repo = "armihia/armihia.github.io";
 const branch = "main";
@@ -28,6 +28,7 @@ const publicationPlacements = [
 ];
 const spotParts = { head: "头部 · Mind", eyes: "眼睛 · Perception", face: "面部 · Face", body: "身体 · Body", world: "环境 · World" };
 const selectOptions = {
+  "cover-layout": [["", "风景 · 边缘渐隐"], ["paper", "留白 · 适合浅色背景和下方主体"]],
   "spot-part": [["", "请选择位置"], ...Object.entries(spotParts)],
   "publication-status": publicationStatuses,
   "publication-placement": publicationPlacements,
@@ -110,11 +111,13 @@ const sections = [
   },
   {
     label: "摄影", key: "photos", item: "照片", removeLabel: "删除照片",
-    hint: "摄影页显示所有照片。勾选首页精选后，首页按此处顺序显示最多三张。",
+    hint: "首页封面按序号从小到大切换，留空的照片不参与。首页精选另取勾选的前三张。摄影页展示全部照片。",
     defaults: { featured: false },
-    note: (entry) => entry.featured ? "首页精选" : "",
+    note: (entry) => [entry.coverOrder && `封面 ${entry.coverOrder}`, entry.featured && "首页精选"].filter(Boolean).join(" · "),
     fields: [["image", "图片", "image", true], ["alt", "图片描述", "text", true],
-      ["caption", "图注"], ["featured", "首页精选", "checkbox"]],
+      ["caption", "图注"], ["featured", "首页精选", "checkbox"],
+      ["coverOrder", "封面序号（从 1 开始）", "order"], ["coverLabel", "封面短标题（可选）"],
+      ["coverLayout", "封面构图", "cover-layout"]],
   },
   {
     label: "轮播动态", key: "news", item: "动态", removeLabel: "删除动态",
@@ -358,7 +361,8 @@ function control(record, [key, title, type = "text", required = false, fallback]
   }
   if (multiline) wrapper.classList.add("editor-control-wide");
   if (input instanceof HTMLInputElement) input.type = { year: "number", email: "email", checkbox: "checkbox" }[type] || "text";
-  if (type === "year") {
+  if (type === "year" || type === "order") {
+    input.type = "number";
     input.min = "1";
     input.max = "9999";
   }
@@ -381,7 +385,7 @@ function control(record, [key, title, type = "text", required = false, fallback]
       record[key] = input.checked;
     } else if (list) {
       record[key] = splitLines(value);
-    } else if (type === "year") {
+    } else if (type === "year" || type === "order") {
       if (value) record[key] = Number(value);
       else delete record[key];
     } else {

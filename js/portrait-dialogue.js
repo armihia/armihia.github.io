@@ -1,4 +1,4 @@
-import { formatCopy } from "./site-copy.js?v=live-portraits";
+import { formatCopy } from "./site-copy.js?v=folio";
 import { createLocalVoice } from "./portrait-voice.js";
 
 // Each scene owns an array of lines. Both portraits and the companion draw

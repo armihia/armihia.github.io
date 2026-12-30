@@ -6,21 +6,27 @@
   <meta name="description" data-copy-content="site.description" content="Hanzhong Zhang, PhD researcher at the University of Exeter. Research on generative agents, simulated experience, and computational models of cognition and consciousness.">
   <title data-copy="site.documentTitle">Hanzhong Zhang - Personal website</title>
   <link rel="icon" href="images/favicon.png">
-  <link rel="stylesheet" href="css/style.css?v=live-portraits">
-  <link rel="stylesheet" href="css/jpushmenu.css">
-  <link rel="stylesheet" href="css/home.css?v=live-portraits">
-  <link rel="stylesheet" href="css/scene.css?v=live-portraits">
-  <script type="module" src="js/home.js?v=live-portraits"></script>
+  <link rel="stylesheet" href="css/home.css?v=folio">
+  <link rel="stylesheet" href="css/cover.css?v=folio">
+  <link rel="stylesheet" href="css/scene.css?v=folio">
+  <script type="module" src="js/home.js?v=folio"></script>
 </head>
-<body>
+<body class="folio">
   <a class="skip-link" href="#main" data-copy="site.skipToContent">Skip to content</a>
   <header id="main-navigation">
-    <div class="main-button left">
-      <button type="button" id="menu-toggle" data-copy="site.menu" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" hidden>Menu</button>
+    <a class="signature" href="#home" data-copy="site.signature">Armihiel</a>
+    <div class="toolbar">
+      <nav aria-label="Homepage sections" data-copy-label="site.homepageNavigation">
+        <a href="#aboutme" data-copy="navigation.about">About</a>
+        <a href="#publication" data-copy="navigation.publications">Papers</a>
+        <a href="#mywork" data-copy="navigation.projects">Projects</a>
+        <a href="#photos" data-copy="photography.title">Photography</a>
+      </nav>
+      <button type="button" id="menu-toggle" data-copy-label="site.menu" aria-label="Menu" aria-haspopup="dialog" aria-controls="site-menu" aria-expanded="false" hidden></button>
     </div>
-    <dialog id="site-menu" class="cbp-spmenu cbp-spmenu-vertical cbp-spmenu-left menu-open" aria-label="Site menu" data-copy-label="site.menuLabel">
+    <dialog id="site-menu" aria-label="Site menu" data-copy-label="site.menuLabel">
       <div class="drawer-header">
-        <a class="push_nav_brand" href="#home" data-profile-name>Hanzhong Zhang</a>
+        <a href="#home" data-profile-name>Hanzhong Zhang</a>
         <button type="button" id="menu-close" data-copy="site.closeMenu" autofocus>Close</button>
       </div>
       <nav aria-label="Site" data-copy-label="site.siteNavigation">
@@ -49,8 +55,7 @@
   </header>
 
   <section id="home" aria-labelledby="name">
-    <button type="button" id="scene-open" class="scene-open" aria-haspopup="dialog" aria-controls="research-scene" data-copy="scene.open" hidden>Explore my research</button>
-    <div class="wrap info">
+    <div class="info">
       <div class="info_detail">
         <div class="profile-portrait" id="portrait">
           <div class="zoom" id="portrait-frame"></div>
@@ -60,21 +65,31 @@
           <span class="portrait-description" id="portrait-description" aria-hidden="true" hidden></span>
         </div>
         <h1 id="name" data-profile-name>Hanzhong Zhang</h1>
+        <p id="position"></p>
         <p id="field">Human–Computer Interaction &amp; Artificial Intelligence</p>
-        <ul id="profile-links" class="profile-links">
+        <button type="button" id="scene-open" class="scene-open" aria-haspopup="dialog" aria-controls="research-scene" hidden>
+          <span data-copy="scene.open">Explore my research</span>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M4 20 19 5M5 5h14v14"/></svg>
+        </button>
+      </div>
+      <ul id="profile-links" class="profile-links">
           <li><a href="https://scholar.google.com/citations?user=94qqYBYAAAAJ&amp;hl=en">Google Scholar</a></li>
           <li><a href="https://github.com/armihia">GitHub</a></li>
           <li><a href="https://orcid.org/0000-0001-9495-4996">ORCID</a></li>
           <li><a href="mailto:armihia@foxmail.com">Email</a></li>
-        </ul>
-      </div>
-      <nav class="button" aria-label="Homepage sections" data-copy-label="site.homepageNavigation">
-        <a class="btn active" href="#aboutme" data-copy="navigation.about">About Me</a>
-        <a class="btn" href="#interview" data-copy="navigation.news">News</a>
-        <a class="btn" href="#publication" data-copy="navigation.publications">Articles</a>
-        <a class="btn" href="#mywork" data-copy="navigation.projects">Projects</a>
-      </nav>
+      </ul>
     </div>
+    <figure id="cover" class="cover" aria-label="Photography" data-copy-label="photography.title">
+      <a id="cover-original" class="cover-original" aria-haspopup="dialog"></a>
+      <figcaption>
+        <span class="cover-place" aria-live="polite"></span>
+        <div class="cover-controls" hidden>
+          <button type="button" class="photo-prev" data-copy-label="photography.previous" aria-label="Previous photograph"></button>
+          <span class="cover-counter"></span>
+          <button type="button" class="photo-next" data-copy-label="photography.next" aria-label="Next photograph"></button>
+        </div>
+      </figcaption>
+    </figure>
   </section>
 
   <dialog id="research-scene" class="research-scene" autofocus aria-labelledby="scene-title">
@@ -230,7 +245,6 @@
         <p id="gallery-link" class="gallery-link" hidden><a href="photography/" data-copy="photography.viewAll">View all photographs</a></p>
         <div id="project-quote" class="title" hidden>
           <blockquote id="personal-quote"></blockquote>
-          <div class="getin"><a href="#contactme" data-copy="contact.link">Contact Me</a></div>
         </div>
       </div>
     </section>

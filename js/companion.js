@@ -1,6 +1,7 @@
 import { createTransfer } from "./portrait-transfer.js";
 
 export function createCompanion(frame, labels, enabled, interact, dialogue, onChange) {
+  const header = document.getElementById("main-navigation");
   const panel = document.getElementById("companion");
   const actor = document.getElementById("companion-actor");
   const close = document.getElementById("companion-close");
@@ -39,7 +40,8 @@ export function createCompanion(frame, labels, enabled, interact, dialogue, onCh
     scheduled = false;
     const bounds = frame.getBoundingClientRect();
     // Return only when the entire circle has room to receive the character.
-    away = !expanded && bounds.top < (away ? 38 : 8);
+    const edge = header.classList.contains("on-paper") ? header.offsetHeight : 0;
+    away = !expanded && bounds.top < edge + (away ? 18 : 0);
     const show = Boolean(enabled && pet && away && !dismissed);
     const previous = active;
     const wasHidden = panel.hidden;

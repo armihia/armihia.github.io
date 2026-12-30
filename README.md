@@ -21,7 +21,7 @@
 - **角色台词**在后台「角色台词」和「全屏研究热点」中维护，对应 `api/content.json` 的 `dialogue` 及 `researchSpots[].lines`。每组填三句不同的短句，每行一句，留空可关闭这一组。每轮随机取完三句才重新开始，下一轮的首句也会避开上一轮末句。切换形象和桌宠共用进度。支持 `{name}`、`{institution}` 和 `{supervisor}`。
 - **访客偏好**默认为英文字幕。在全屏点 Meet me 查看自我介绍，浏览各个研究和主页板块时可看到对应的短句。Menu 中的 Character 可切换为 Quiet 关闭台词。设备有匹配的本地语音时可选 Voice and captions，也可在全屏点 Enable voice。朗读语言在后台「角色台词」中填写，例如 `en-GB` 或 `zh-CN`。更换语言后请同步修改台词。页面不调用大语言模型或在线朗读服务。
 - **全屏研究热点**对应 `api/content.json` 的 `researchSpots` 数组。同一位置的条目按后台顺序合并到一个气泡里，第一项为默认研究。可维护标题、无障碍简介、论文或 B 站链接、原图与图片描述，也可上传 MP4 或 WebM。亮点文字在界面文案 JSON 的 `scene` 分组中设置。
-- **摄影**支持上传、替换和删除照片，也可更改图片描述、图注和顺序。用 **首页精选** 选择首页展示的照片，最多三张。 [摄影页](https://armihia.github.io/photography/)
+- **摄影**支持上传、替换和删除照片，也可更改图片描述、图注和顺序。在 **封面序号** 填正整数，最小的为首张，留空则不参与封面轮换。**封面短标题** 可填写拍摄地等简短文字。在 **封面构图** 里选「风景」让照片的颜色向文字区自然晕开，选「留白」可让浅底照片的主体从页面下方延伸出来。调整只影响封面显示。点开可看完整构图，左右滑动或按方向键可翻页。**首页精选** 独立控制摄影区展示的照片，最多三张。 [摄影页](https://armihia.github.io/photography/)
 
 由后台上传且内容里已无引用的文件会在发布时从当前分支删除，提交历史仍可追溯。
 
@@ -29,7 +29,7 @@
 
 在后台展开 **界面文案 JSON**，点 **下载当前文案 JSON** 获取完整模板。修改引号内的值，再用 **上传文案 JSON** 载入草稿，确认后点 **发布修改**。也可以只上传要更新的字段。遇到字段名或格式错误时，后台会显示原因。
 
-下面三项分别控制首页与摄影页的摄影标题、首页摄影入口的文字，以及首页底部引语。引语可用空字符串隐藏。模板里已有的 `{name}`、`{title}` 等占位符会在网页上显示相应的姓名或标题。
+首屏签名使用 `site.signature`，身份行使用 `site.position`，其中 `{role}` 和 `{institution}` 会替换为个人资料里的身份和学校。下面三项分别控制首页与摄影页的摄影标题、首页摄影入口的文字，以及首页底部引语。引语可用空字符串隐藏。模板里已有的 `{name}`、`{title}` 等占位符会在网页上显示相应的姓名或标题。
 
 ```json
 {
@@ -78,6 +78,10 @@
 在后台的 **自动同步来源** 填写自己的 B 站空间网址（形如 `https://space.bilibili.com/123456`）或数字 UID，即可启用视频同步。主页优先使用手动维护的条目，同步条目按标题和链接去重。可在同一表单按链接或标题隐藏指定的同步结果。某个来源失败时，主页会继续使用该来源上一次成功的快照。
 
 [SerpApi 学者资料接口](https://serpapi.com/google-scholar-author-api) · [ORCID 公开 API](https://info.orcid.org/what-is-orcid/services/public-api/) · [GitHub Pages 发布配置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+## 页面字体
+
+姓名和栏目标题优先使用本机的 Trajan，长标题与正文优先使用本机的 Centaur。网页自带 [Cinzel](https://github.com/NDISCOVER/Cinzel) 和 [Coelacanth](https://gitlab.com/Fuzzypeg/coelacanth) 作为相应的后备字体，另用 DM Sans 排印小号控件、Great Vibes 排印签名和引语。字体授权见 [fonts](fonts/) 目录。
 
 ## 本地预览
 

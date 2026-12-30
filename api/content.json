@@ -475,12 +475,16 @@
   "photos": [
     {
       "image": "images/bg-mia.jpg",
+      "coverOrder": 6,
+      "coverLabel": "Shangri-La",
       "alt": "Shangri-La!",
       "caption": "Shangri-La!",
       "featured": true
     },
     {
       "image": "images/bg-contact.jpg",
+      "coverOrder": 5,
+      "coverLabel": "Xishuangbanna",
       "alt": "Starlight Night Market in Xishuangbanna.",
       "caption": "Starlight Night Market in Xishuangbanna.",
       "featured": true
@@ -499,6 +503,7 @@
     {
       "featured": false,
       "image": "images/uploads/137eb194-8d50-4628-ae25-78c10667dc1e.png",
+      "coverOrder": 4,
       "alt": "Busan"
     },
     {
@@ -509,12 +514,16 @@
     {
       "featured": false,
       "image": "images/uploads/95efc97c-7159-4a90-934f-20caf760058f.png",
+      "coverOrder": 3,
       "alt": "Shangri-La"
     },
     {
       "featured": true,
       "image": "images/uploads/e882c551-115b-4be1-bab3-08829f409594.png",
-      "alt": "!"
+      "coverOrder": 1,
+      "coverLayout": "paper",
+      "coverLabel": "In Bloom",
+      "alt": "A black bird spreading its wings among red blossoms."
     },
     {
       "featured": false,
@@ -524,6 +533,7 @@
     {
       "featured": false,
       "image": "images/uploads/10266fd0-ebca-4067-8b62-f7d6ba838f11.png",
+      "coverOrder": 2,
       "alt": "Kunming"
     }
   ],

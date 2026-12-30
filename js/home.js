@@ -1,8 +1,9 @@
 import { contentUrl, emailUrl, importedItems, introductionBody, itemsWithTitle, newEntries, readJson } from "./content.js";
 import { featuredPhotos, photosWithImages, photoTile } from "./photos.js";
 import { groupPublications, publicationDate } from "./publications.js";
-import { applySiteCopy, copyParts, formatCopy, siteCopy } from "./site-copy.js?v=live-portraits";
+import { applySiteCopy, copyParts, formatCopy, siteCopy } from "./site-copy.js?v=folio";
 import { renderPortrait } from "./portrait.js";
+import { mountCover, mountViewer } from "./photo-viewer.js";
 
 const byId = (id) => document.getElementById(id);
 
@@ -103,6 +104,10 @@ function setupMenu() {
   const menu = byId("site-menu");
   if (typeof menu.showModal !== "function") return;
   const toggle = byId("menu-toggle");
+  const header = byId("main-navigation");
+  const update = () => header.classList.toggle("on-paper", scrollY > 16);
+  window.addEventListener("scroll", update, { passive: true });
+  update();
   toggle.hidden = false;
   toggle.addEventListener("click", () => {
     menu.showModal();
@@ -110,16 +115,21 @@ function setupMenu() {
   });
   byId("menu-close").addEventListener("click", () => menu.close());
   menu.addEventListener("click", (event) => {
-    if (event.target.closest("a") || (event.target === menu && event.clientX > menu.getBoundingClientRect().right)) {
+    if (event.target.closest("a") || (event.target === menu && event.clientX < menu.getBoundingClientRect().left)) {
       menu.close();
     }
   });
   menu.addEventListener("close", () => toggle.setAttribute("aria-expanded", "false"));
 }
 
-function renderProfile(profile, links, labels) {
+function renderProfile(profile, links, labels, site) {
   if (!profile?.name) return;
   document.querySelectorAll("[data-profile-name]").forEach((el) => { el.textContent = profile.name; });
+  const split = profile.name.lastIndexOf(" ");
+  if (split > 0) {
+    byId("name").replaceChildren(profile.name.slice(0, split) + " ", element("span", "", profile.name.slice(split + 1)));
+  }
+  textAt("position", profile.role && profile.institution ? formatCopy(site.position, profile) : profile.role || profile.institution);
   textAt("field", profile.field);
 
   const affiliation = byId("affiliation");
@@ -186,8 +196,7 @@ function publication(paper, featured, labels) {
   const pdf = contentUrl(paper.pdf);
   copy.append(heading(paper.title, contentUrl(paper.url) || pdf, featured ? "h4" : "h3"));
   if (paper.authors) copy.append(element("p", "publication-authors", paper.authors));
-  const meta = [featured && year, paper.venue].filter(Boolean).join(" · ");
-  if (meta) copy.append(element("p", "publication-meta", meta));
+  if (!featured && paper.venue) copy.append(element("p", "publication-meta", paper.venue));
   const links = element("p", "publication-links");
   if (pdf) {
     const attachment = link(labels.pdf, pdf);
@@ -213,7 +222,10 @@ function publication(paper, featured, labels) {
         cover.textContent = labels.openFigure;
       });
     }
-    const item = listItem(cover, copy);
+    const meta = element("div", "paper-index");
+    if (year) meta.append(element("span", "publication-year", year));
+    if (paper.venue) meta.append(element("span", "publication-meta", paper.venue));
+    const item = listItem(meta, cover, copy);
     item.className = "paper-feature";
     return item;
   }
@@ -245,7 +257,11 @@ function news(item) {
   const gallery = photos.length ? element("div", "news-images") : null;
   gallery?.append(...photos);
   const summary = item.summary && element("p", "news-summary", item.summary);
-  const slide = listItem(title, meta && element("p", "news-meta", meta), summary, gallery);
+  const copy = element("div");
+  copy.append(title);
+  if (meta) copy.append(element("p", "news-meta", meta));
+  if (summary) copy.append(summary);
+  const slide = listItem(copy, gallery);
   slide.className = "news-slide";
   return slide;
 }
@@ -478,7 +494,9 @@ function render(data, snapshots) {
   ].filter((item) => item?.label && contentUrl(item.url)).map(({ label, url }) => ({ label, url: contentUrl(url) }));
   const email = emailUrl(profile?.email);
   if (email) links.push({ label: copy.site.email, url: email });
-  renderProfile(profile, links, copy.about);
+  renderProfile(profile, links, copy.about, copy.site);
+  const photos = photosWithImages(data.photos);
+  const cover = mountCover(photos, copy.photography);
   renderPortrait(profile, copy.site, data.researchSpots, copy.scene, data.dialogue);
   renderResearch(research || {}, profile, copy.about);
 
@@ -494,12 +512,12 @@ function render(data, snapshots) {
     .map((video) => video.category === "Bilibili" ? { ...video, category: copy.site.bilibili } : video);
   renderProjects(projects, videos, bilibili, copy.projects);
 
-  const photos = photosWithImages(data.photos);
   const { quote, photoAlt } = copy.photography;
   showSection("photos", Boolean(photos.length || quote));
   byId("photos-heading").hidden = !photos.length;
   byId("gallery-link").hidden = !photos.length;
   setList("photo-list", featuredPhotos(photos), (item) => photoTile(item, "", photoAlt));
+  mountViewer(copy.photography, cover);
   textAt("personal-quote", quote);
   byId("project-quote").hidden = !quote;
 
